@@ -1,0 +1,19 @@
+{
+  "remicade": {
+    "pó_liofilizado_100mg": 3500.0
+  },
+  "humira": {
+    "20mg_seringa": 5843.51,
+    "40mg_seringa": 11687.06,
+    "80mg_caneta": 11687.06
+  },
+  "skyrizi": {
+    "75mg_seringa": 1500.0,
+    "150mg_caneta": 2800.0,
+    "600mg_frasco_iv": 5000.0
+  },
+  "stelara": {
+    "45mg_seringa": 17848.18,
+    "130mg_frasco_iv": 51561.35
+  }
+}
