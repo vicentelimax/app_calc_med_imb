@@ -16,7 +16,7 @@ import pandas as pd
 from datetime import datetime
 
 # Importa as classes da arquitetura POO
-from calculadora_imunobiologicos import (
+from imunobiologicals_calculator import (
     Apresentacao,
     IndeterminandoPosologia,
     RepositorioPrecosJSON,

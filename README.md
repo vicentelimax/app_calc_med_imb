@@ -1,67 +1,23 @@
-# 💊 Calculadora de Custo - Medicamentos Imunobiológicos
+# 💊 Calculadora de Custo - Mediciness Imunobiológicos
 
-## Sobre o Projeto
+## About the Project
 
-Aplicação interativa construída com **Streamlit** para cálculo de custos de tratamento com medicamentos imunobiológicos. 
+Interactive aplication built with **Python** and **Streamlit** for calculating treatment costs with immunobiological drugs.
 
-O projeto utiliza:
-- **Programação Orientada a Objetos (POO)**
-- **Princípios SOLID**
-- **Código 100% em Português** (classes, métodos, variáveis e comentários)
-- **Posologias baseadas em bulas de medicamentos** (Remicade, Humira, Skyrizi, Stelara)
+The project uses: - **Object-oriented programming (OOP)** - **SOLID Principles** - **Dosages and treatment indications are from oficial labels, avaiable in website of the sanitary agency in Brazil, [Bulário - Anvisa](https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico)**.
 
----
+------------------------------------------------------------------------
 
-## Arquitetura
+## Medicines Supported
 
-```
-┌─────────────────────────────────────────────────────┐
-│         APLICAÇÃO STREAMLIT (Interface)             │
-│                    app.py                           │
-└──────────────────────┬──────────────────────────────┘
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-        ▼              ▼              ▼
-   ┌─────────┐   ┌──────────┐   ┌─────────┐
-   │Repositório│ │Calculadora│ │Gerenciador│
-   │  Preços   │ │  Doses    │ │ Medicamentos│
-   └─────────┘   └──────────┘   └─────────┘
-        │              │              │
-        └──────────────┼──────────────┘
-                       │
-        ┌──────────────▼──────────────┐
-        │  ARQUITETURA POO + SOLID     │
-        │  calculadora_imunobiologicos │
-        │          .py                 │
-        └──────────────────────────────┘
-```
+| Medicines  | Princípio Ativo | Via   | Apresentações                            |
+|----------------|----------------------|----------------|-------------------|
+| **Remicade** | Infliximabe     | IV    | Pó 100mg                                 |
+| **Humira**   | Adalimumabe     | SC    | Seringa 20mg, 40mg / Caneta 80mg         |
+| **Skyrizi**  | Risanquizumabe  | SC/IV | Seringa 75mg, Caneta 150mg, Frasco 600mg |
+| **Stelara**  | Ustequinumabe   | SC/IV | Seringa 45mg, Frasco 130mg               |
 
----
-
-## Estrutura de Arquivos
-
-```
-projeto/
-├── app.py                           # Aplicação Streamlit (interface)
-├── calculadora_imunobiologicos.py   # Arquitetura POO
-├── precos.json                      # Banco de preços (configurável)
-├── requirements.txt                 # Dependências do projeto
-└── README.md                        # Este arquivo
-```
-
----
-
-## Medicamentos Suportados
-
-| Medicamento | Princípio Ativo | Via | Apresentações |
-|-------------|-----------------|-----|---------------|
-| **Remicade** | Infliximabe | IV | Pó 100mg |
-| **Humira** | Adalimumabe | SC | Seringa 20mg, 40mg / Caneta 80mg |
-| **Skyrizi** | Risanquizumabe | SC/IV | Seringa 75mg, Caneta 150mg, Frasco 600mg |
-| **Stelara** | Ustequinumabe | SC/IV | Seringa 45mg, Frasco 130mg |
-
----
+------------------------------------------------------------------------
 
 ## Indicações Clínicas Cobertas
 
@@ -74,9 +30,50 @@ projeto/
 - ✅ Hidradenite Supurativa
 - ✅ Uveíte
 
----
+------------------------------------------------------------------------
 
-## Instalação
+## Architecture Overview
+
+```markdown
+┌─────────────────────────────────────────────────────┐
+│         APLICAÇÃO STREAMLIT (Interface)             │
+│                    app.py                           │
+└──────────────────────┬──────────────────────────────┘
+                       │
+        ┌──────────────┼──────────────┐
+        │              │              │
+        ▼              ▼              ▼
+   ┌─────────┐   ┌──────────┐   ┌─────────┐
+   │Repositório│ │Calculadora│ │Gerenciador│
+   │  Preços   │ │  Doses    │ │ Mediciness│
+   └─────────┘   └──────────┘   └─────────┘
+        │              │              │
+        └──────────────┼──────────────┘
+                       │
+        ┌──────────────▼──────────────┐
+        │  ARQUITETURA POO + SOLID     │
+        │  imunobiologicals_calculator.py │
+        │          .py                 │
+        └──────────────────────────────┘
+```
+
+------------------------------------------------------------------------
+
+## Estrutura de Arquivos
+
+```markdown
+project/
+├── app.py                           # Aplicação Streamlit (interface)
+├── imunobiologicals_calculator.py.py   # Arquitetura POO
+├── prices.json                      # Banco de preços (configurável)
+├── requirements.txt                 # Dependências do projeto
+└── README.md                        # Este arquivo
+```
+
+
+------------------------------------------------------------------------
+
+## Instalation Guide
 
 ### Pré-requisitos
 
@@ -85,7 +82,7 @@ projeto/
 
 ### Passos
 
-```bash
+``` bash
 # 1. Clone ou baixe o projeto
 cd calculadora-imunobiologicos
 
@@ -101,18 +98,18 @@ pip install -r requirements.txt
 
 ### arquivo requirements.txt
 
-```
+```markdown
 streamlit>=1.28.0
 pandas>=1.5.0
 ```
 
----
+------------------------------------------------------------------------
 
 ## Como Usar
 
 ### Executar a Aplicação
 
-```bash
+``` bash
 streamlit run app.py
 ```
 
@@ -122,7 +119,7 @@ A aplicação abrirá em `http://localhost:8501`
 
 #### 1️⃣ **Aba Calculadora**
 
-- Selecione o medicamento
+- Selecione o Medicines
 - Escolha a apresentação (forma farmacêutica)
 - Informe a indicação clínica
 - Digite o peso do paciente (kg)
@@ -130,24 +127,13 @@ A aplicação abrirá em `http://localhost:8501`
 - Escolha usar posologia padrão (das bulas) ou customizada
 - Clique em **Calcular Custo**
 
-**Resultado inclui:**
-- Dose por aplicação (mg)
-- Número de aplicações no período
-- Apresentações necessárias
-- Custo total e por aplicação
-- Análise detalhada
+**Resultado inclui:** - Dose por aplicação (mg) - Número de aplicações no período - Apresentações necessárias - Custo total e por aplicação - Análise detalhada
 
 #### 2️⃣ **Aba Preços**
 
-**Visualizar Preços:**
-- Tabela com todos os preços cadastrados
-- Medicamentos e apresentações
+**Visualizar Preços:** - Tabela com todos os preços cadastrados - Mediciness e apresentações
 
-**Editar Preços:**
-- Selecione medicamento e apresentação
-- Digite o novo preço
-- Clique em **Salvar Preço**
-- Dados são persistidos no `precos.json`
+**Editar Preços:** - Selecione Medicines e apresentação - Digite o novo preço - Clique em **Salvar Preço** - Dados são persistidos no `prices.json`
 
 #### 3️⃣ **Aba Histórico**
 
@@ -158,119 +144,88 @@ A aplicação abrirá em `http://localhost:8501`
 #### 4️⃣ **Aba Informações**
 
 - Sobre a aplicação
-- Lista de medicamentos e indicações
+- Lista de Mediciness e indicações
 - Características principais
 
----
-
-## Arquivo de Preços (precos.json)
-
-Exemplo de estrutura:
-
-```json
-{
-  "remicade": {
-    "pó_liofilizado_100mg": 3500.00
-  },
-  "humira": {
-    "20mg_seringa": 800.00,
-    "40mg_seringa": 1200.00,
-    "80mg_caneta": 2000.00
-  },
-  "skyrizi": {
-    "75mg_seringa": 1500.00,
-    "150mg_caneta": 2800.00,
-    "600mg_frasco_iv": 5000.00
-  },
-  "stelara": {
-    "45mg_seringa": 1000.00,
-    "130mg_frasco_iv": 3000.00
-  }
-}
-```
-
-**Como adicionar um novo medicamento:**
-
-1. Abra `precos.json`
-2. Adicione a chave do medicamento (em minúsculas)
-3. Insira as apresentações com seus preços
-4. Salve o arquivo
-5. Atualize também o `GerenciadorMedicamentos` em `calculadora_imunobiologicos.py`
-
----
+------------------------------------------------------------------------
 
 ## Arquitetura POO e Princípios SOLID
 
 ### Padrões Implementados
 
 #### 1. **Separation of Concerns (SoC)**
-```python
+
+``` python
 # Cada classe tem responsabilidade única
 - Apresentacao           # Modelo de dados
-- RepositorioPrecos     # Acesso aos preços
+- Repositorioprices     # Acesso aos preços
 - CalculadoraDose       # Cálculo de doses
 - CalculadoraCustoTratamento  # Orquestração
-- GerenciadorMedicamentos    # Catálogo de medicamentos
+- GerenciadorMediciness    # Catálogo de Mediciness
 ```
 
 #### 2. **Dependency Injection**
-```python
+
+``` python
 # Injeção de dependências no construtor
 calculadora = CalculadoraCustoTratamento(
-    repositorio_precos=RepositorioPrecosJSON(dados),
+    repositorio_prices=RepositoriopricesJSON(dados),
     calculadora_dose=CalculadoraDoseBase()
 )
 ```
 
 #### 3. **Interface Segregation**
-```python
+
+``` python
 # Interfaces bem definidas com ABC
-class RepositorioPrecos(ABC):
+class Repositorioprices(ABC):
     @abstractmethod
-    def obter_preco(self, medicamento: str, apresentacao: str) -> float:
+    def obter_preco(self, Medicines: str, apresentacao: str) -> float:
         pass
 ```
 
 #### 4. **Open/Closed Principle**
-```python
+
+``` python
 # Fácil adicionar novas implementações sem modificar existentes
-class RepositorioPrecosAPI(RepositorioPrecos):  # Nova implementação
-    def obter_preco(self, medicamento: str, apresentacao: str) -> float:
+class RepositoriopricesAPI(Repositorioprices):  # Nova implementação
+    def obter_preco(self, Medicines: str, apresentacao: str) -> float:
         # Implementação usando API
         pass
 ```
 
 #### 5. **Liskov Substitution**
-```python
-# Qualquer RepositorioPrecos funciona no lugar de outro
-def usar_repositorio(repo: RepositorioPrecos):
+
+``` python
+# Qualquer Repositorioprices funciona no lugar de outro
+def usar_repositorio(repo: Repositorioprices):
     preco = repo.obter_preco("Humira", "40mg_seringa")
 ```
 
----
+------------------------------------------------------------------------
 
-## Exemplo de Uso Programático
+## Example of programmatic Use
 
-```python
-from calculadora_imunobiologicos import (
+``` python
+from imunobiologicals_calculator.py import (
     Apresentacao,
     IndeterminandoPosologia,
-    RepositorioPrecosJSON,
+    RepositoriopricesJSON,
     CalculadoraDoseBase,
     CalculadoraCustoTratamento
 )
 import json
 
 # Carrega preços
-with open("precos.json") as f:
-    precos = json.load(f)
+with open("prices.json") as f:
+    prices = json.load(f)
 
 # Inicializa componentes
-repositorio = RepositorioPrecosJSON(precos)
+repositorio = RepositoriopricesJSON(prices)
 calculadora_dose = CalculadoraDoseBase()
 calculadora = CalculadoraCustoTratamento(repositorio, calculadora_dose)
 
-# Define medicamento
+# Define Medicines
 humira_40mg = Apresentacao(
     nome="Seringa 40mg/0,4mL",
     dose=40,
@@ -292,7 +247,7 @@ posologia_ar = IndeterminandoPosologia(
 
 # Calcula
 resultado = calculadora.calcular_custo_ciclo_completo(
-    medicamento="Humira",
+    Medicines="Humira",
     apresentacao_nome="40mg_seringa",
     apresentacao=humira_40mg,
     peso_paciente=70.0,
@@ -306,19 +261,19 @@ print(f"Número de Aplicações: {resultado['numero_aplicacoes']}")
 print(f"Apresentações Necessárias: {resultado['apresentacoes_necessarias']}")
 ```
 
----
+------------------------------------------------------------------------
 
 ## Extensibilidade
 
-### Adicionar Novo Medicamento
+### Adicionar Novo Medicines
 
-1. **Atualize `GerenciadorMedicamentos`:**
+1.  **Atualize `GerenciadorMediciness`:**
 
-```python
-def _inicializar_medicamentos(self) -> Dict[str, Dict]:
+``` python
+def _inicializar_Mediciness(self) -> Dict[str, Dict]:
     return {
-        # ... medicamentos existentes ...
-        "NovoMedicamento": {
+        # ... Mediciness existentes ...
+        "NovoMedicines": {
             "principio_ativo": "Princípio Ativo",
             "apresentacoes": {
                 "apresentacao_1": Apresentacao(
@@ -333,21 +288,21 @@ def _inicializar_medicamentos(self) -> Dict[str, Dict]:
     }
 ```
 
-2. **Atualize `precos.json`:**
+2.  **Atualize `prices.json`:**
 
-```json
+``` json
 {
-  "novomedicamento": {
+  "novoMedicines": {
     "apresentacao_1": 1000.00,
     "apresentacao_2": 1500.00
   }
 }
 ```
 
-3. **Adicione posologias em `obter_posologias_padrao()`:**
+3.  **Adicione posologias em `obter_posologias_padrao()`:**
 
-```python
-"NovoMedicamento": {
+``` python
+"NovoMedicines": {
     "Indicação 1": IndeterminandoPosologia(
         indicacao="Indicação 1",
         dose_mg_kg=2.0,
@@ -360,173 +315,162 @@ def _inicializar_medicamentos(self) -> Dict[str, Dict]:
 
 ### Implementar Novo Repositório de Preços
 
-```python
-class RepositorioPrecosAPI(RepositorioPrecos):
+``` python
+class RepositoriopricesAPI(Repositorioprices):
     """Implementação que busca preços de uma API"""
     
     def __init__(self, url_api: str):
         self.url_api = url_api
     
-    def obter_preco(self, medicamento: str, apresentacao: str) -> float:
+    def obter_preco(self, Medicines: str, apresentacao: str) -> float:
         # Lógica para buscar da API
         pass
     
-    def atualizar_preco(self, medicamento: str, apresentacao: str, novo_preco: float) -> None:
+    def atualizar_preco(self, Medicines: str, apresentacao: str, novo_preco: float) -> None:
         # Lógica para atualizar na API
         pass
 ```
 
----
+------------------------------------------------------------------------
 
 ## Boas Práticas Implementadas
 
-✅ **Documentação clara** - Docstrings em todas as classes e métodos
-✅ **Type hints** - Tipagem estática para melhor segurança
-✅ **Composição sobre herança** - Preferência por composição
-✅ **Imutabilidade** - Use de dataclasses para modelos
-✅ **Erro handling** - Validações e exceções apropriadas
-✅ **Cache** - Uso de @st.cache_resource para otimização
-✅ **Código limpo** - Nomes significativos e funções pequenas
-✅ **Testabilidade** - Arquitetura desacoplada facilita testes
+✅ **Documentação clara** - Docstrings em todas as classes e métodos ✅ **Type hints** - Tipagem estática para melhor segurança ✅ **Composição sobre herança** - Preferência por composição ✅ **Imutabilidade** - Use de dataclasses para modelos ✅ **Erro handling** - Validações e exceções apropriadas ✅ **Cache** - Uso de @st.cache_resource para otimização ✅ **Código limpo** - Nomes significativos e funções pequenas ✅ **Testabilidade** - Arquitetura desacoplada facilita testes
 
----
+------------------------------------------------------------------------
 
 ## Cálculos Realizados
 
 A aplicação calcula:
 
-1. **Dose por Aplicação:**
-   - Se mg/kg: `Dose = peso_paciente × dose_mg_kg`
-   - Se fixa: `Dose = dose_fixa_mg`
+1.  **Dose por Aplicação:**
 
-2. **Número de Aplicações:**
-   ```
-   N = semanas_indução + (duracao_semanas - ultima_semana_indução) × 7 / intervalo_dias
-   ```
+    -   Se mg/kg: `Dose = peso_paciente × dose_mg_kg`
+    -   Se fixa: `Dose = dose_fixa_mg`
 
-3. **Dose Total do Período:**
-   ```
-   Dose_Total = Dose_por_Aplicacao × N_Aplicacoes
-   ```
+2.  **Número de Aplicações:**
 
-4. **Apresentações Necessárias:**
-   ```
-   Apresentacoes = ⌈ Dose_Total / Dose_Apresentacao ⌉
-   ```
+    ```         
+    N = semanas_indução + (duracao_semanas - ultima_semana_indução) × 7 / intervalo_dias
+    ```
 
-5. **Custo Total:**
-   ```
-   Custo_Total = Apresentacoes × Preco_Unitario
-   ```
+3.  **Dose Total do Período:**
 
----
+    ```         
+    Dose_Total = Dose_por_Aplicacao × N_Aplicacoes
+    ```
+
+4.  **Apresentações Necessárias:**
+
+    ```         
+    Apresentacoes = ⌈ Dose_Total / Dose_Apresentacao ⌉
+    ```
+
+5.  **Custo Total:**
+
+    ```         
+    Custo_Total = Apresentacoes × Preco_Unitario
+    ```
+
+------------------------------------------------------------------------
 
 ## Posologias Padrão (Baseadas em Bulas)
 
 ### Remicade (Infliximabe)
 
-| Indicação | Dose | Intervalo | Indução |
-|-----------|------|-----------|---------|
-| AR | 3-10 mg/kg | 8 semanas | Semanas 0, 2, 6 |
-| Doença de Crohn | 5 mg/kg | 8 semanas | Semanas 0, 2, 6 |
-| RCU | 5 mg/kg | 8 semanas | Semanas 0, 2, 6 |
+| Indicação       | Dose       | Intervalo | Indução         |
+|-----------------|------------|-----------|-----------------|
+| AR              | 3-10 mg/kg | 8 semanas | Semanas 0, 2, 6 |
+| Doença de Crohn | 5 mg/kg    | 8 semanas | Semanas 0, 2, 6 |
+| RCU             | 5 mg/kg    | 8 semanas | Semanas 0, 2, 6 |
 
 ### Humira (Adalimumabe)
 
-| Indicação | Dose | Intervalo | Indução |
-|-----------|------|-----------|---------|
-| AR | 40 mg | 14 dias | Semana 0 |
-| Crohn | 40 mg | 14 dias | Semanas 0, 2 |
-| RCU | 40 mg | 14 dias | Semanas 0, 2 |
+| Indicação | Dose  | Intervalo | Indução      |
+|-----------|-------|-----------|--------------|
+| AR        | 40 mg | 14 dias   | Semana 0     |
+| Crohn     | 40 mg | 14 dias   | Semanas 0, 2 |
+| RCU       | 40 mg | 14 dias   | Semanas 0, 2 |
 
 ### Skyrizi (Risanquizumabe)
 
-| Indicação | Dose | Intervalo | Indução |
-|-----------|------|-----------|---------|
-| Psoríase | 150 mg | 12 semanas | Semanas 0, 4 |
-| Crohn | 600 mg | 12 semanas | Semana 0 |
+| Indicação | Dose   | Intervalo  | Indução      |
+|-----------|--------|------------|--------------|
+| Psoríase  | 150 mg | 12 semanas | Semanas 0, 4 |
+| Crohn     | 600 mg | 12 semanas | Semana 0     |
 
 ### Stelara (Ustequinumabe)
 
-| Indicação | Dose | Intervalo | Indução |
-|-----------|------|-----------|---------|
-| Psoríase | 45 mg | 12 semanas | Semanas 0, 4 |
-| Crohn | 6 mg/kg | 12 semanas | Semana 0 |
+| Indicação | Dose    | Intervalo  | Indução      |
+|-----------|---------|------------|--------------|
+| Psoríase  | 45 mg   | 12 semanas | Semanas 0, 4 |
+| Crohn     | 6 mg/kg | 12 semanas | Semana 0     |
 
----
+------------------------------------------------------------------------
 
 ## Troubleshooting
 
-### Erro: "Arquivo 'precos.json' não encontrado"
+### Erro: "Arquivo 'prices.json' não encontrado"
 
-**Solução:** Certifique-se que `precos.json` está no mesmo diretório de `app.py`
+**Solução:** Certifique-se que `prices.json` está no mesmo diretório de `app.py`
 
-### Medicamento não aparece na lista
+### Medicines não aparece na lista
 
-**Solução:** Verifique se está cadastrado em `GerenciadorMedicamentos` e se o nome está correto
+**Solução:** Verifique se está cadastrado em `GerenciadorMediciness` e se o nome está correto
 
 ### Preço não atualiza
 
-**Solução:** 
-1. Salve a alteração no botão "Salvar Preço"
-2. Reinicie a aplicação Streamlit (Ctrl+C e execute novamente)
+**Solução:** 1. Salve a alteração no botão "Salvar Preço" 2. Reinicie a aplicação Streamlit (Ctrl+C e execute novamente)
 
 ### Cálculo com resultado diferente do esperado
 
-**Solução:**
-1. Verifique o peso do paciente
-2. Confirme a posologia (padrão vs customizada)
-3. Valide o intervalo de dias entre doses
+**Solução:** 1. Verifique o peso do paciente 2. Confirme a posologia (padrão vs customizada) 3. Valide o intervalo de dias entre doses
 
----
+------------------------------------------------------------------------
 
 ## Performance e Otimizações
 
-- ✅ Cache de repositório com `@st.cache_resource`
-- ✅ Cache do gerenciador de medicamentos
-- ✅ Cache da calculadora
-- ✅ Lazy loading de preços
-- ✅ Rerendering otimizado
+-   ✅ Cache de repositório com `@st.cache_resource`
+-   ✅ Cache do gerenciador de Mediciness
+-   ✅ Cache da calculadora
+-   ✅ Lazy loading de preços
+-   ✅ Rerendering otimizado
 
----
+------------------------------------------------------------------------
 
 ## Segurança
 
-- ✅ Validação de entrada em todos os campos numéricos
-- ✅ Tratamento de exceções apropriado
-- ✅ Type hints para evitar erros de tipo
-- ✅ Valores padrão sensatos
+-   ✅ Validação de entrada em todos os campos numéricos
+-   ✅ Tratamento de exceções apropriado
+-   ✅ Type hints para evitar erros de tipo
+-   ✅ Valores padrão sensatos
 
----
+------------------------------------------------------------------------
 
 ## Contribuindo
 
-Para adicionar novos medicamentos ou melhorar a arquitetura:
+Para adicionar novos Mediciness ou melhorar a arquitetura:
 
-1. Forque o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
+1.  Forque o projeto
+2.  Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3.  Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4.  Push para a branch (`git push origin feature/AmazingFeature`)
+5.  Abra um Pull Request
 
----
+------------------------------------------------------------------------
 
 ## Licença
 
 Este projeto é fornecido "como está" para uso educacional e profissional.
 
----
+------------------------------------------------------------------------
 
 ## Suporte
 
-Para dúvidas ou problemas:
-1. Verifique o README
-2. Consulte as docstrings do código
-3. Verifique os comentários inteligentes no código
+Para dúvidas ou problemas: 1. Verifique o README 2. Consulte as docstrings do código 3. Verifique os comentários inteligentes no código
 
----
+------------------------------------------------------------------------
 
 **Desenvolvido com ❤️ usando Python, Streamlit, POO e princípios SOLID**
 
-Data: 2025
-Versão: 1.0
+Data: 2025 Versão: 1.0
