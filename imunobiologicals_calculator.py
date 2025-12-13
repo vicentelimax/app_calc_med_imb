@@ -1,12 +1,12 @@
 """
-Calculadora de Custo - Medicamentos Imunobiológicos
+Cost Calculator - Immunobiological Medicines
 ======================================================
 
-Aplicação Streamlit para cálculo de custo total de tratamento com medicamentos
-imunobiológicos, considerando doses, posologias e indicações descritas em bulas.
+Streamlit application for calculating total treatment cost with immunobiological
+medicines, considering doses, posologies and indications described in package inserts.
 
-Arquitetura: POO com princípios SOLID
-Linguagem: Python (código, classes, métodos e variáveis em Português)
+Architecture: OOP with SOLID principles
+Language: Python
 """
 
 import streamlit as st
@@ -19,494 +19,494 @@ import pandas as pd
 
 
 # ============================================================================
-# MODELOS DE DADOS (Data Classes)
+# DATA MODELS (Data Classes)
 # ============================================================================
 
 @dataclass
-class Apresentacao:
-    """Representa uma apresentação de medicamento com dose e forma farmacêutica"""
-    nome: str
+class Presentation:
+    """Represents a medicine presentation with dose and pharmaceutical form"""
+    name: str
     dose: float
-    unidade_dose: str
+    dose_unit: str
     volume: float
-    unidade_volume: str
-    via_administracao: str
-    preco_unitario: float
+    volume_unit: str
+    route_of_administration: str
+    unit_price: float
 
 
 @dataclass
-class IndeterminandoPosologia:
-    """Define a posologia para uma indicação específica"""
-    indicacao: str
-    dose_mg_kg: Optional[float]  # Para cálculos por peso
-    dose_fixa_mg: Optional[float]  # Para doses fixas
-    intervalo_dias: int  # Dias entre aplicações
-    semanas_indução: List[int]  # Semanas de indução (0, 2, 6, etc)
-    numero_aplicacoes_indução: Optional[int] = None
-    numero_aplicacoes_manutenção: Optional[int] = None
+class Posology:
+    """Defines the posology for a specific indication"""
+    indication: str
+    dose_mg_kg: Optional[float]  # For weight-based calculations
+    fixed_dose_mg: Optional[float]  # For fixed doses
+    interval_days: int  # Days between applications
+    induction_weeks: List[int]  # Induction weeks (0, 2, 6, etc)
+    number_induction_applications: Optional[int] = None
+    number_maintenance_applications: Optional[int] = None
 
 
 # ============================================================================
 # INTERFACES (Abstract Base Classes)
 # ============================================================================
 
-class RepositorioPrecos(ABC):
-    """Interface para acesso aos preços dos medicamentos"""
+class PriceRepository(ABC):
+    """Interface for accessing medicine prices"""
     
     @abstractmethod
-    def obter_preco(self, medicamento: str, apresentacao: str) -> float:
-        """Obtém o preço de uma apresentação específica"""
+    def get_price(self, medicine: str, presentation: str) -> float:
+        """Gets the price of a specific presentation"""
         pass
     
     @abstractmethod
-    def atualizar_preco(self, medicamento: str, apresentacao: str, novo_preco: float) -> None:
-        """Atualiza o preço de uma apresentação"""
+    def update_price(self, medicine: str, presentation: str, new_price: float) -> None:
+        """Updates the price of a presentation"""
         pass
 
 
-class CalculadoraDose(ABC):
-    """Interface para calcular doses de medicamentos"""
+class DoseCalculator(ABC):
+    """Interface for calculating medicine doses"""
     
     @abstractmethod
-    def calcular_dose_total(self, peso_paciente: float, posologia: IndeterminandoPosologia) -> float:
-        """Calcula a dose total necessária"""
+    def calculate_total_dose(self, patient_weight: float, posology: Posology) -> float:
+        """Calculates the total necessary dose"""
         pass
     
     @abstractmethod
-    def calcular_apresentacoes_necessarias(self, dose_total: float, apresentacao: Apresentacao) -> int:
-        """Calcula quantidade de apresentações necessárias"""
+    def calculate_presentations_needed(self, total_dose: float, presentation: Presentation) -> int:
+        """Calculates quantity of presentations needed"""
         pass
 
 
-class GeradorRelatorio(ABC):
-    """Interface para gerar relatórios dos cálculos"""
+class ReportGenerator(ABC):
+    """Interface for generating calculation reports"""
     
     @abstractmethod
-    def gerar_resumo(self) -> Dict:
-        """Gera um resumo dos cálculos realizados"""
+    def generate_summary(self) -> Dict:
+        """Generates a summary of the calculations performed"""
         pass
 
 
 # ============================================================================
-# IMPLEMENTAÇÕES CONCRETAS
+# CONCRETE IMPLEMENTATIONS
 # ============================================================================
 
-class RepositorioPrecosJSON(RepositorioPrecos):
-    """Implementação de repositório de preços usando JSON"""
+class PriceRepositoryJSON(PriceRepository):
+    """Implementation of price repository using JSON"""
     
-    def __init__(self, dados_precos: Dict):
+    def __init__(self, price_data: Dict):
         """
-        Inicializa o repositório com dados de preços
+        Initializes the repository with price data
         
         Args:
-            dados_precos: Dicionário com estrutura {medicamento: {apresentacao: preco}}
+            price_data: Dictionary with structure {medicine: {presentation: price}}
         """
-        self._precos = dados_precos
+        self._prices = price_data
     
-    def obter_preco(self, medicamento: str, apresentacao: str) -> float:
-        """Obtém o preço de uma apresentação específica"""
-        medicamento_lower = medicamento.lower()
-        if medicamento_lower not in self._precos:
-            raise ValueError(f"Medicamento '{medicamento}' não encontrado")
+    def get_price(self, medicine: str, presentation: str) -> float:
+        """Gets the price of a specific presentation"""
+        medicine_lower = medicine.lower()
+        if medicine_lower not in self._prices:
+            raise ValueError(f"Medicine '{medicine}' not found")
         
-        if apresentacao not in self._precos[medicamento_lower]:
-            raise ValueError(f"Apresentação '{apresentacao}' não encontrada para {medicamento}")
+        if presentation not in self._prices[medicine_lower]:
+            raise ValueError(f"Presentation '{presentation}' not found for {medicine}")
         
-        return float(self._precos[medicamento_lower][apresentacao])
+        return float(self._prices[medicine_lower][presentation])
     
-    def atualizar_preco(self, medicamento: str, apresentacao: str, novo_preco: float) -> None:
-        """Atualiza o preço de uma apresentação"""
-        medicamento_lower = medicamento.lower()
-        if medicamento_lower not in self._precos:
-            self._precos[medicamento_lower] = {}
+    def update_price(self, medicine: str, presentation: str, new_price: float) -> None:
+        """Updates the price of a presentation"""
+        medicine_lower = medicine.lower()
+        if medicine_lower not in self._prices:
+            self._prices[medicine_lower] = {}
         
-        self._precos[medicamento_lower][apresentacao] = float(novo_preco)
+        self._prices[medicine_lower][presentation] = float(new_price)
     
-    def obter_todos_precos(self) -> Dict:
-        """Retorna todos os preços armazenados"""
-        return self._precos.copy()
+    def get_all_prices(self) -> Dict:
+        """Returns all stored prices"""
+        return self._prices.copy()
 
 
-class CalculadoraDoseBase(CalculadoraDose):
-    """Implementação base para cálculo de doses"""
+class BaseDoseCalculator(DoseCalculator):
+    """Base implementation for dose calculation"""
     
-    def calcular_dose_total(self, peso_paciente: float, posologia: IndeterminandoPosologia) -> float:
+    def calculate_total_dose(self, patient_weight: float, posology: Posology) -> float:
         """
-        Calcula a dose total necessária baseada em peso ou dose fixa
+        Calculates the total necessary dose based on weight or fixed dose
         
         Args:
-            peso_paciente: Peso do paciente em kg
-            posologia: Dados da posologia
+            patient_weight: Patient weight in kg
+            posology: Posology data
             
         Returns:
-            Dose total em mg
+            Total dose in mg
         """
-        # Prioridade: dose fixa > dose por kg
-        if posologia.dose_fixa_mg is not None:
-            return posologia.dose_fixa_mg
+        # Priority: fixed dose > dose per kg
+        if posology.fixed_dose_mg is not None:
+            return posology.fixed_dose_mg
         
-        if posologia.dose_mg_kg is not None:
-            return posologia.dose_mg_kg * peso_paciente
+        if posology.dose_mg_kg is not None:
+            return posology.dose_mg_kg * patient_weight
         
-        raise ValueError("Posologia sem dose definida")
+        raise ValueError("Posology without defined dose")
     
-    def calcular_apresentacoes_necessarias(self, dose_total: float, apresentacao: Apresentacao) -> int:
+    def calculate_presentations_needed(self, total_dose: float, presentation: Presentation) -> int:
         """
-        Calcula quantidade de apresentações necessárias
+        Calculates quantity of presentations needed
         
         Args:
-            dose_total: Dose total necessária em mg
-            apresentacao: Apresentação do medicamento
+            total_dose: Total necessary dose in mg
+            presentation: Medicine presentation
             
         Returns:
-            Quantidade de apresentações necessárias (arredondado para cima)
+            Quantity of presentations needed (rounded up)
         """
-        if apresentacao.dose <= 0:
-            raise ValueError("Dose da apresentação deve ser positiva")
+        if presentation.dose <= 0:
+            raise ValueError("Presentation dose must be positive")
         
-        quantidade = dose_total / apresentacao.dose
-        # Arredonda para cima pois não se pode usar meia apresentação
-        return int(quantidade) if quantidade == int(quantidade) else int(quantidade) + 1
+        quantity = total_dose / presentation.dose
+        # Round up since you cannot use half a presentation
+        return int(quantity) if quantity == int(quantity) else int(quantity) + 1
 
 
-class CalculadoraCustoTratamento:
-    """Calcula o custo total do tratamento com medicamentos imunobiológicos"""
+class TreatmentCostCalculator:
+    """Calculates the total cost of treatment with immunobiological medicines"""
     
     def __init__(self, 
-                 repositorio_precos: RepositorioPrecos,
-                 calculadora_dose: CalculadoraDose):
+                 price_repository: PriceRepository,
+                 dose_calculator: DoseCalculator):
         """
-        Inicializa a calculadora de custo
+        Initializes the cost calculator
         
         Args:
-            repositorio_precos: Implementação de repositório de preços
-            calculadora_dose: Implementação de calculadora de doses
+            price_repository: Price repository implementation
+            dose_calculator: Dose calculator implementation
         """
-        self._repositorio_precos = repositorio_precos
-        self._calculadora_dose = calculadora_dose
-        self._historico_calculos: List[Dict] = []
+        self._price_repository = price_repository
+        self._dose_calculator = dose_calculator
+        self._calculation_history: List[Dict] = []
     
-    def calcular_custo_ciclo_completo(self,
-                                     medicamento: str,
-                                     apresentacao_nome: str,
-                                     apresentacao: Apresentacao,
-                                     peso_paciente: float,
-                                     posologia: IndeterminandoPosologia,
-                                     duracao_semanas: int) -> Dict:
+    def calculate_full_treatment_cost(self,
+                                      medicine: str,
+                                      presentation_name: str,
+                                      presentation: Presentation,
+                                      patient_weight: float,
+                                      posology: Posology,
+                                      duration_weeks: int) -> Dict:
         """
-        Calcula o custo completo de um ciclo de tratamento
+        Calculates the complete cost of a treatment cycle
         
         Args:
-            medicamento: Nome do medicamento
-            apresentacao_nome: Identificador da apresentação
-            apresentacao: Objeto Apresentacao
-            peso_paciente: Peso do paciente em kg
-            posologia: Dados da posologia
-            duracao_semanas: Duração total do tratamento em semanas
+            medicine: Medicine name
+            presentation_name: Presentation identifier
+            presentation: Presentation object
+            patient_weight: Patient weight in kg
+            posology: Posology data
+            duration_weeks: Total treatment duration in weeks
             
         Returns:
-            Dicionário com detalhamento do cálculo
+            Dictionary with calculation details
         """
-        # Calcula dose necessária
-        dose_por_aplicacao = self._calculadora_dose.calcular_dose_total(
-            peso_paciente, posologia
+        # Calculate necessary dose
+        dose_per_application = self._dose_calculator.calculate_total_dose(
+            patient_weight, posology
         )
         
-        # Calcula número de aplicações no período
-        num_aplicacoes = self._calcular_numero_aplicacoes(
-            duracao_semanas, posologia
+        # Calculate number of applications in the period
+        num_applications = self._calculate_number_of_applications(
+            duration_weeks, posology
         )
         
-        # Dose total do período
-        dose_total_periodo = dose_por_aplicacao * num_aplicacoes
+        # Total period dose
+        total_period_dose = dose_per_application * num_applications
         
-        # Apresentações necessárias
-        apresentacoes_necessarias = self._calculadora_dose.calcular_apresentacoes_necessarias(
-            dose_total_periodo, apresentacao
+        # Presentations needed
+        presentations_needed = self._dose_calculator.calculate_presentations_needed(
+            total_period_dose, presentation
         )
         
-        # Preço unitário
-        preco_unitario = self._repositorio_precos.obter_preco(medicamento, apresentacao_nome)
+        # Unit price
+        unit_price = self._price_repository.get_price(medicine, presentation_name)
         
-        # Custo total
-        custo_total = preco_unitario * apresentacoes_necessarias
+        # Total cost
+        total_cost = unit_price * presentations_needed
         
-        # Monta resultado
-        resultado = {
-            "medicamento": medicamento,
-            "apresentacao": apresentacao_nome,
-            "peso_paciente_kg": peso_paciente,
-            "dose_por_aplicacao_mg": dose_por_aplicacao,
-            "numero_aplicacoes": num_aplicacoes,
-            "dose_total_periodo_mg": dose_total_periodo,
-            "apresentacoes_necessarias": apresentacoes_necessarias,
-            "dose_apresentacao_mg": apresentacao.dose,
-            "preco_unitario": preco_unitario,
-            "custo_total": custo_total,
-            "custo_por_aplicacao": custo_total / num_aplicacoes if num_aplicacoes > 0 else 0,
-            "duracao_semanas": duracao_semanas,
-            "data_calculo": datetime.now().strftime("%d/%m/%Y %H:%M")
+        # Build result
+        result = {
+            "medicine": medicine,
+            "presentation": presentation_name,
+            "patient_weight_kg": patient_weight,
+            "dose_per_application_mg": dose_per_application,
+            "number_of_applications": num_applications,
+            "total_period_dose_mg": total_period_dose,
+            "presentations_needed": presentations_needed,
+            "presentation_dose_mg": presentation.dose,
+            "unit_price": unit_price,
+            "total_cost": total_cost,
+            "cost_per_application": total_cost / num_applications if num_applications > 0 else 0,
+            "duration_weeks": duration_weeks,
+            "calculation_date": datetime.now().strftime("%m/%d/%Y %H:%M")
         }
         
-        # Armazena no histórico
-        self._historico_calculos.append(resultado)
+        # Store in history
+        self._calculation_history.append(result)
         
-        return resultado
+        return result
     
-    def _calcular_numero_aplicacoes(self, duracao_semanas: int, posologia: IndeterminandoPosologia) -> int:
+    def _calculate_number_of_applications(self, duration_weeks: int, posology: Posology) -> int:
         """
-        Calcula o número de aplicações em um período
+        Calculates the number of applications in a period
         
         Args:
-            duracao_semanas: Duração total em semanas
-            posologia: Dados da posologia
+            duration_weeks: Total duration in weeks
+            posology: Posology data
             
         Returns:
-            Número total de aplicações
+            Total number of applications
         """
-        # Semanas de indução
-        num_indução = len(posologia.semanas_indução)
+        # Induction weeks
+        num_induction = len(posology.induction_weeks)
         
-        # Semanas restantes após indução
-        ultima_semana_indução = max(posologia.semanas_indução) if posologia.semanas_indução else 0
-        semanas_manutenção = max(0, duracao_semanas - ultima_semana_indução)
+        # Remaining weeks after induction
+        last_induction_week = max(posology.induction_weeks) if posology.induction_weeks else 0
+        maintenance_weeks = max(0, duration_weeks - last_induction_week)
         
-        # Aplicações na manutenção
-        if semanas_manutenção > 0 and posologia.intervalo_dias > 0:
-            num_manutencao = semanas_manutenção * 7 // posologia.intervalo_dias
+        # Applications in maintenance
+        if maintenance_weeks > 0 and posology.interval_days > 0:
+            num_maintenance = maintenance_weeks * 7 // posology.interval_days
         else:
-            num_manutencao = 0
+            num_maintenance = 0
         
-        return num_indução + num_manutencao
+        return num_induction + num_maintenance
     
-    def obter_historico(self) -> List[Dict]:
-        """Retorna o histórico de cálculos realizados"""
-        return self._historico_calculos.copy()
+    def get_history(self) -> List[Dict]:
+        """Returns the history of performed calculations"""
+        return self._calculation_history.copy()
     
-    def limpar_historico(self) -> None:
-        """Limpa o histórico de cálculos"""
-        self._historico_calculos.clear()
+    def clear_history(self) -> None:
+        """Clears the calculation history"""
+        self._calculation_history.clear()
 
 
-class GeradorRelatorioCalculos(GeradorRelatorio):
-    """Gera relatórios dos cálculos realizados"""
+class CalculationReportGenerator(ReportGenerator):
+    """Generates reports of performed calculations"""
     
-    def __init__(self, calculo_realizado: Dict):
+    def __init__(self, performed_calculation: Dict):
         """
-        Inicializa o gerador de relatório
+        Initializes the report generator
         
         Args:
-            calculo_realizado: Dicionário com resultado do cálculo
+            performed_calculation: Dictionary with calculation result
         """
-        self._calculo = calculo_realizado
+        self._calculation = performed_calculation
     
-    def gerar_resumo(self) -> Dict:
-        """Gera um resumo estruturado do cálculo"""
+    def generate_summary(self) -> Dict:
+        """Generates a structured summary of the calculation"""
         return {
-            "titulo": "Resumo do Cálculo de Custo",
-            "medicamento": self._calculo["medicamento"],
-            "indicadores": {
-                "peso_paciente": f"{self._calculo['peso_paciente_kg']:.2f} kg",
-                "dose_aplicacao": f"{self._calculo['dose_por_aplicacao_mg']:.2f} mg",
-                "numero_aplicacoes": self._calculo["numero_aplicacoes"],
-                "apresentacoes_necessarias": self._calculo["apresentacoes_necessarias"]
+            "title": "Cost Calculation Summary",
+            "medicine": self._calculation["medicine"],
+            "indicators": {
+                "patient_weight": f"{self._calculation['patient_weight_kg']:.2f} kg",
+                "application_dose": f"{self._calculation['dose_per_application_mg']:.2f} mg",
+                "number_of_applications": self._calculation["number_of_applications"],
+                "presentations_needed": self._calculation["presentations_needed"]
             },
-            "custos": {
-                "preco_unitario": f"R$ {self._calculo['preco_unitario']:.2f}",
-                "custo_total": f"R$ {self._calculo['custo_total']:.2f}",
-                "custo_por_aplicacao": f"R$ {self._calculo['custo_por_aplicacao']:.2f}"
+            "costs": {
+                "unit_price": f"R$ {self._calculation['unit_price']:.2f}",
+                "total_cost": f"R$ {self._calculation['total_cost']:.2f}",
+                "cost_per_application": f"R$ {self._calculation['cost_per_application']:.2f}"
             },
-            "data": self._calculo["data_calculo"]
+            "date": self._calculation["calculation_date"]
         }
     
-    def gerar_tabela_comparativa(self, outros_calculos: List[Dict]) -> pd.DataFrame:
+    def generate_comparative_table(self, other_calculations: List[Dict]) -> pd.DataFrame:
         """
-        Gera uma tabela comparativa com múltiplos cálculos
+        Generates a comparative table with multiple calculations
         
         Args:
-            outros_calculos: Lista de outros cálculos para comparação
+            other_calculations: List of other calculations for comparison
             
         Returns:
-            DataFrame com comparação
+            DataFrame with comparison
         """
-        dados = [self._calculo] + outros_calculos
+        data = [self._calculation] + other_calculations
         
         df = pd.DataFrame([{
-            "Medicamento": d["medicamento"],
-            "Apresentação": d["apresentacao"],
-            "Peso (kg)": d["peso_paciente_kg"],
-            "Aplicações": d["numero_aplicacoes"],
-            "Apresentações": d["apresentacoes_necessarias"],
-            "Preço Unitário": f"R$ {d['preco_unitario']:.2f}",
-            "Custo Total": f"R$ {d['custo_total']:.2f}",
-            "Custo/Aplicação": f"R$ {d['custo_por_aplicacao']:.2f}"
-        } for d in dados])
+            "Medicine": d["medicine"],
+            "Presentation": d["presentation"],
+            "Weight (kg)": d["patient_weight_kg"],
+            "Applications": d["number_of_applications"],
+            "Presentations": d["presentations_needed"],
+            "Unit Price": f"R$ {d['unit_price']:.2f}",
+            "Total Cost": f"R$ {d['total_cost']:.2f}",
+            "Cost/Application": f"R$ {d['cost_per_application']:.2f}"
+        } for d in data])
         
         return df
 
 
-class GerenciadorMedicamentos:
-    """Gerencia o banco de dados de medicamentos e suas apresentações"""
+class MedicineManager:
+    """Manages the database of medicines and their presentations"""
     
     def __init__(self):
-        """Inicializa o gerenciador com os medicamentos disponíveis"""
-        self._medicamentos = self._inicializar_medicamentos()
+        """Initializes the manager with available medicines"""
+        self._medicines = self._initialize_medicines()
     
-    def _inicializar_medicamentos(self) -> Dict[str, Dict]:
-        """Inicializa a estrutura de medicamentos"""
+    def _initialize_medicines(self) -> Dict[str, Dict]:
+        """Initializes the medicine structure"""
         return {
             "Remicade": {
-                "principio_ativo": "Infliximabe",
-                "apresentacoes": {
-                    "pó_liofilizado_100mg": Apresentacao(
-                        nome="Pó Liofilizado 100mg",
+                "active_ingredient": "Infliximab",
+                "presentations": {
+                    "lyophilized_powder_100mg": Presentation(
+                        name="Lyophilized Powder 100mg",
                         dose=100,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=10,
-                        unidade_volume="mL",
-                        via_administracao="IV",
-                        preco_unitario=0.0  # Será preenchido do repositório
+                        volume_unit="mL",
+                        route_of_administration="IV",
+                        unit_price=0.0  # Will be filled from repository
                     )
                 },
-                "indicacoes": [
-                    "Artrite Reumatoide",
-                    "Espondilite Anquilosante",
-                    "Artrite Psoriásica",
-                    "Psoríase em placa",
-                    "Doença de Crohn",
-                    "Doença de Crohn Fistulizante",
-                    "Colite ou Retocolite Ulcerativa"
+                "indications": [
+                    "Rheumatoid Arthritis",
+                    "Ankylosing Spondylitis",
+                    "Psoriatic Arthritis",
+                    "Plaque Psoriasis",
+                    "Crohn's Disease",
+                    "Fistulizing Crohn's Disease",
+                    "Ulcerative Colitis"
                 ]
             },
             "Humira": {
-                "principio_ativo": "Adalimumabe",
-                "apresentacoes": {
-                    "20mg_seringa": Apresentacao(
-                        nome="Seringa 20mg/0,2mL",
+                "active_ingredient": "Adalimumab",
+                "presentations": {
+                    "20mg_syringe": Presentation(
+                        name="Syringe 20mg/0.2mL",
                         dose=20,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=0.2,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     ),
-                    "40mg_seringa": Apresentacao(
-                        nome="Seringa 40mg/0,4mL",
+                    "40mg_syringe": Presentation(
+                        name="Syringe 40mg/0.4mL",
                         dose=40,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=0.4,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     ),
-                    "80mg_caneta": Apresentacao(
-                        nome="Caneta 80mg/0,8mL",
+                    "80mg_pen": Presentation(
+                        name="Pen 80mg/0.8mL",
                         dose=80,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=0.8,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     )
                 },
-                "indicacoes": [
-                    "Artrite Reumatoide",
-                    "Artrite Psoriásica",
-                    "Espondilite Anquilosante",
-                    "Doença de Crohn",
-                    "Colite Ulcerativa",
-                    "Psoríase em placas",
-                    "Hidradenite Supurativa",
-                    "Uveíte"
+                "indications": [
+                    "Rheumatoid Arthritis",
+                    "Psoriatic Arthritis",
+                    "Ankylosing Spondylitis",
+                    "Crohn's Disease",
+                    "Ulcerative Colitis",
+                    "Plaque Psoriasis",
+                    "Hidradenitis Suppurativa",
+                    "Uveitis"
                 ]
             },
             "Skyrizi": {
-                "principio_ativo": "Risanquizumabe",
-                "apresentacoes": {
-                    "75mg_seringa": Apresentacao(
-                        nome="Seringa 75mg/0,83mL",
+                "active_ingredient": "Risankizumab",
+                "presentations": {
+                    "75mg_syringe": Presentation(
+                        name="Syringe 75mg/0.83mL",
                         dose=75,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=0.83,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     ),
-                    "150mg_caneta": Apresentacao(
-                        nome="Caneta 150mg/1mL",
+                    "150mg_pen": Presentation(
+                        name="Pen 150mg/1mL",
                         dose=150,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=1,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     ),
-                    "600mg_frasco_iv": Apresentacao(
-                        nome="Frasco 600mg/10mL (IV)",
+                    "600mg_vial_iv": Presentation(
+                        name="Vial 600mg/10mL (IV)",
                         dose=600,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=10,
-                        unidade_volume="mL",
-                        via_administracao="IV",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="IV",
+                        unit_price=0.0
                     )
                 },
-                "indicacoes": [
-                    "Psoríase em placas",
-                    "Artrite Psoriásica",
-                    "Doença de Crohn",
-                    "Colite ou Retocolite Ulcerativa"
+                "indications": [
+                    "Plaque Psoriasis",
+                    "Psoriatic Arthritis",
+                    "Crohn's Disease",
+                    "Ulcerative Colitis"
                 ]
             },
             "Stelara": {
-                "principio_ativo": "Ustequinumabe",
-                "apresentacoes": {
-                    "45mg_seringa": Apresentacao(
-                        nome="Seringa 45mg/0,5mL",
+                "active_ingredient": "Ustekinumab",
+                "presentations": {
+                    "45mg_syringe": Presentation(
+                        name="Syringe 45mg/0.5mL",
                         dose=45,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=0.5,
-                        unidade_volume="mL",
-                        via_administracao="SC",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="SC",
+                        unit_price=0.0
                     ),
-                    "130mg_frasco_iv": Apresentacao(
-                        nome="Frasco 130mg/26mL (IV)",
+                    "130mg_vial_iv": Presentation(
+                        name="Vial 130mg/26mL (IV)",
                         dose=130,
-                        unidade_dose="mg",
+                        dose_unit="mg",
                         volume=26,
-                        unidade_volume="mL",
-                        via_administracao="IV",
-                        preco_unitario=0.0
+                        volume_unit="mL",
+                        route_of_administration="IV",
+                        unit_price=0.0
                     )
                 },
-                "indicacoes": [
-                    "Psoríase em placa",
-                    "Artrite Psoriásica",
-                    "Doença de Crohn",
-                    "Colite Ulcerativa"
+                "indications": [
+                    "Plaque Psoriasis",
+                    "Psoriatic Arthritis",
+                    "Crohn's Disease",
+                    "Ulcerative Colitis"
                 ]
             }
         }
     
-    def obter_medicamentos(self) -> List[str]:
-        """Retorna lista de medicamentos disponíveis"""
-        return list(self._medicamentos.keys())
+    def get_medicines(self) -> List[str]:
+        """Returns list of available medicines"""
+        return list(self._medicines.keys())
     
-    def obter_apresentacoes(self, medicamento: str) -> Dict:
-        """Retorna apresentações de um medicamento"""
-        if medicamento not in self._medicamentos:
-            raise ValueError(f"Medicamento '{medicamento}' não encontrado")
-        return self._medicamentos[medicamento]["apresentacoes"]
+    def get_presentations(self, medicine: str) -> Dict:
+        """Returns presentations of a medicine"""
+        if medicine not in self._medicines:
+            raise ValueError(f"Medicine '{medicine}' not found")
+        return self._medicines[medicine]["presentations"]
     
-    def obter_indicacoes(self, medicamento: str) -> List[str]:
-        """Retorna indicações de um medicamento"""
-        if medicamento not in self._medicamentos:
-            raise ValueError(f"Medicamento '{medicamento}' não encontrado")
-        return self._medicamentos[medicamento]["indicacoes"]
+    def get_indications(self, medicine: str) -> List[str]:
+        """Returns indications of a medicine"""
+        if medicine not in self._medicines:
+            raise ValueError(f"Medicine '{medicine}' not found")
+        return self._medicines[medicine]["indications"]
     
-    def obter_medicamento_completo(self, medicamento: str) -> Dict:
-        """Retorna todos os dados de um medicamento"""
-        if medicamento not in self._medicamentos:
-            raise ValueError(f"Medicamento '{medicamento}' não encontrado")
-        return self._medicamentos[medicamento]
+    def get_complete_medicine(self, medicine: str) -> Dict:
+        """Returns all data of a medicine"""
+        if medicine not in self._medicines:
+            raise ValueError(f"Medicine '{medicine}' not found")
+        return self._medicines[medicine]

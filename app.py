@@ -1,11 +1,11 @@
 """
-APLICAÇÃO STREAMLIT - Calculadora de Custo Medicamentos Imunobiológicos
+STREAMLIT APPLICATION - Cost Calculator for Immunobiological Medicines
 ========================================================================
 
-Interface interativa para cálculo de custos de tratamento com medicamentos
-imunobiológicos utilizando a arquitetura POO implementada.
+Interactive interface for calculating treatment costs with immunobiological
+medicines using the OOP architecture implemented.
 
-Execute com: streamlit run app.py
+Execute with: streamlit run app.py
 """
 
 import streamlit as st
@@ -15,39 +15,39 @@ from typing import Dict, List, Optional
 import pandas as pd
 from datetime import datetime
 
-# Importa as classes da arquitetura POO
+# Imports the classes from OOP architecture
 from imunobiologicals_calculator import (
-    Apresentacao,
-    IndeterminandoPosologia,
-    RepositorioPrecosJSON,
-    CalculadoraDoseBase,
-    CalculadoraCustoTratamento,
-    GeradorRelatorioCalculos,
-    GerenciadorMedicamentos
+    Presentation,
+    Posology,
+    PriceRepositoryJSON,
+    BaseDoseCalculator,
+    TreatmentCostCalculator,
+    CalculationReportGenerator,
+    MedicineManager
 )
 
 
 # ============================================================================
-# CONFIGURAÇÃO STREAMLIT
+# STREAMLIT CONFIGURATION
 # ============================================================================
 
 st.set_page_config(
-    page_title="Calculadora Imunobiológicos",
+    page_title="Immunobiological Calculator",
     page_icon="💊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Estilo customizado
+# Custom styling
 st.markdown("""
     <style>
-        .metrica {
+        .metric {
             background-color: #f0f2f6;
             padding: 20px;
             border-radius: 10px;
             margin: 10px 0;
         }
-        .destaque {
+        .highlight {
             background-color: #e8f4f8;
             padding: 15px;
             border-left: 5px solid #0891b2;
@@ -58,284 +58,284 @@ st.markdown("""
 
 
 # ============================================================================
-# FUNÇÕES UTILITÁRIAS
+# UTILITY FUNCTIONS
 # ============================================================================
 
 @st.cache_resource
-def carregar_repositorio_precos() -> RepositorioPrecosJSON:
+def load_price_repository() -> PriceRepositoryJSON:
     """
-    Carrega os preços do arquivo JSON de forma otimizada
+    Loads prices from the JSON file in an optimized way
     
     Returns:
-        Instância do repositório de preços
+        Instance of the price repository
     """
     try:
-        caminho_precos = Path("precos.json")
-        with open(caminho_precos, "r", encoding="utf-8") as arquivo:
-            dados_precos = json.load(arquivo)
-        return RepositorioPrecosJSON(dados_precos)
+        price_path = Path("precos.json")
+        with open(price_path, "r", encoding="utf-8") as file:
+            price_data = json.load(file)
+        return PriceRepositoryJSON(price_data)
     except FileNotFoundError:
-        st.error("❌ Arquivo 'precos.json' não encontrado!")
+        st.error("❌ File 'precos.json' not found!")
         st.stop()
 
 
 @st.cache_resource
-def obter_gerenciador_medicamentos() -> GerenciadorMedicamentos:
+def get_medicine_manager() -> MedicineManager:
     """
-    Obtém a instância do gerenciador de medicamentos
+    Gets the instance of the medicine manager
     
     Returns:
-        Instância do gerenciador
+        Instance of the manager
     """
-    return GerenciadorMedicamentos()
+    return MedicineManager()
 
 
 @st.cache_resource
-def obter_calculadora() -> CalculadoraCustoTratamento:
+def get_calculator() -> TreatmentCostCalculator:
     """
-    Obtém a instância da calculadora de custo
+    Gets the instance of the cost calculator
     
     Returns:
-        Instância da calculadora
+        Instance of the calculator
     """
-    repositorio = carregar_repositorio_precos()
-    calculadora_dose = CalculadoraDoseBase()
-    return CalculadoraCustoTratamento(repositorio, calculadora_dose)
+    repository = load_price_repository()
+    dose_calculator = BaseDoseCalculator()
+    return TreatmentCostCalculator(repository, dose_calculator)
 
 
-def inicializar_estado_sessao() -> None:
-    """Inicializa variáveis de estado da sessão"""
-    if "historico" not in st.session_state:
-        st.session_state.historico = []
+def initialize_session_state() -> None:
+    """Initializes session state variables"""
+    if "history" not in st.session_state:
+        st.session_state.history = []
     
-    if "ultimos_precos_carregados" not in st.session_state:
-        st.session_state.ultimos_precos_carregados = {}
+    if "last_loaded_prices" not in st.session_state:
+        st.session_state.last_loaded_prices = {}
 
 
-def obter_posologias_padrao(medicamento: str, indicacao: str) -> Optional[IndeterminandoPosologia]:
+def get_standard_posologies(medicine: str, indication: str) -> Optional[Posology]:
     """
-    Retorna as posologias padrão baseadas em informações das bulas
+    Returns standard posologies based on package insert information
     
     Args:
-        medicamento: Nome do medicamento
-        indicacao: Indicação clínica
+        medicine: Medicine name
+        indication: Clinical indication
         
     Returns:
-        Objeto com dados de posologia ou None
+        Object with posology data or None
     """
-    posologias = {
+    posologies = {
         "Remicade": {
-            "Artrite Reumatoide": IndeterminandoPosologia(
-                indicacao="Artrite Reumatoide",
+            "Rheumatoid Arthritis": Posology(
+                indication="Rheumatoid Arthritis",
                 dose_mg_kg=3.0,
-                dose_fixa_mg=None,
-                intervalo_dias=56,  # 8 semanas
-                semanas_indução=[0, 2, 6]
+                fixed_dose_mg=None,
+                interval_days=56,  # 8 weeks
+                induction_weeks=[0, 2, 6]
             ),
-            "Doença de Crohn": IndeterminandoPosologia(
-                indicacao="Doença de Crohn",
+            "Crohn's Disease": Posology(
+                indication="Crohn's Disease",
                 dose_mg_kg=5.0,
-                dose_fixa_mg=None,
-                intervalo_dias=56,
-                semanas_indução=[0, 2, 6]
+                fixed_dose_mg=None,
+                interval_days=56,
+                induction_weeks=[0, 2, 6]
             ),
-            "Colite ou Retocolite Ulcerativa": IndeterminandoPosologia(
-                indicacao="Colite ou Retocolite Ulcerativa",
+            "Ulcerative Colitis": Posology(
+                indication="Ulcerative Colitis",
                 dose_mg_kg=5.0,
-                dose_fixa_mg=None,
-                intervalo_dias=56,
-                semanas_indução=[0, 2, 6]
+                fixed_dose_mg=None,
+                interval_days=56,
+                induction_weeks=[0, 2, 6]
             )
         },
         "Humira": {
-            "Artrite Reumatoide": IndeterminandoPosologia(
-                indicacao="Artrite Reumatoide",
+            "Rheumatoid Arthritis": Posology(
+                indication="Rheumatoid Arthritis",
                 dose_mg_kg=None,
-                dose_fixa_mg=40.0,
-                intervalo_dias=14,  # 2 semanas
-                semanas_indução=[0]
+                fixed_dose_mg=40.0,
+                interval_days=14,  # 2 weeks
+                induction_weeks=[0]
             ),
-            "Doença de Crohn": IndeterminandoPosologia(
-                indicacao="Doença de Crohn",
+            "Crohn's Disease": Posology(
+                indication="Crohn's Disease",
                 dose_mg_kg=None,
-                dose_fixa_mg=40.0,
-                intervalo_dias=14,
-                semanas_indução=[0, 2]
+                fixed_dose_mg=40.0,
+                interval_days=14,
+                induction_weeks=[0, 2]
             ),
-            "Colite Ulcerativa": IndeterminandoPosologia(
-                indicacao="Colite Ulcerativa",
+            "Ulcerative Colitis": Posology(
+                indication="Ulcerative Colitis",
                 dose_mg_kg=None,
-                dose_fixa_mg=40.0,
-                intervalo_dias=14,
-                semanas_indução=[0, 2]
+                fixed_dose_mg=40.0,
+                interval_days=14,
+                induction_weeks=[0, 2]
             )
         },
         "Skyrizi": {
-            "Psoríase em placas": IndeterminandoPosologia(
-                indicacao="Psoríase em placas",
+            "Plaque Psoriasis": Posology(
+                indication="Plaque Psoriasis",
                 dose_mg_kg=None,
-                dose_fixa_mg=150.0,
-                intervalo_dias=84,  # 12 semanas
-                semanas_indução=[0, 4]
+                fixed_dose_mg=150.0,
+                interval_days=84,  # 12 weeks
+                induction_weeks=[0, 4]
             ),
-            "Artrite Psoriásica": IndeterminandoPosologia(
-                indicacao="Artrite Psoriásica",
+            "Psoriatic Arthritis": Posology(
+                indication="Psoriatic Arthritis",
                 dose_mg_kg=None,
-                dose_fixa_mg=150.0,
-                intervalo_dias=84,
-                semanas_indução=[0, 4]
+                fixed_dose_mg=150.0,
+                interval_days=84,
+                induction_weeks=[0, 4]
             ),
-            "Doença de Crohn": IndeterminandoPosologia(
-                indicacao="Doença de Crohn",
+            "Crohn's Disease": Posology(
+                indication="Crohn's Disease",
                 dose_mg_kg=None,
-                dose_fixa_mg=600.0,
-                intervalo_dias=84,
-                semanas_indução=[0]
+                fixed_dose_mg=600.0,
+                interval_days=84,
+                induction_weeks=[0]
             )
         },
         "Stelara": {
-            "Psoríase em placa": IndeterminandoPosologia(
-                indicacao="Psoríase em placa",
+            "Plaque Psoriasis": Posology(
+                indication="Plaque Psoriasis",
                 dose_mg_kg=None,
-                dose_fixa_mg=45.0,
-                intervalo_dias=84,
-                semanas_indução=[0, 4]
+                fixed_dose_mg=45.0,
+                interval_days=84,
+                induction_weeks=[0, 4]
             ),
-            "Artrite Psoriásica": IndeterminandoPosologia(
-                indicacao="Artrite Psoriásica",
+            "Psoriatic Arthritis": Posology(
+                indication="Psoriatic Arthritis",
                 dose_mg_kg=None,
-                dose_fixa_mg=45.0,
-                intervalo_dias=84,
-                semanas_indução=[0, 4]
+                fixed_dose_mg=45.0,
+                interval_days=84,
+                induction_weeks=[0, 4]
             ),
-            "Doença de Crohn": IndeterminandoPosologia(
-                indicacao="Doença de Crohn",
+            "Crohn's Disease": Posology(
+                indication="Crohn's Disease",
                 dose_mg_kg=6.0,
-                dose_fixa_mg=None,
-                intervalo_dias=84,
-                semanas_indução=[0]
+                fixed_dose_mg=None,
+                interval_days=84,
+                induction_weeks=[0]
             )
         }
     }
     
-    if medicamento in posologias and indicacao in posologias[medicamento]:
-        return posologias[medicamento][indicacao]
+    if medicine in posologies and indication in posologies[medicine]:
+        return posologies[medicine][indication]
     return None
 
 
-def formatar_moeda(valor: float) -> str:
-    """Formata valor em moeda brasileira"""
-    return f"R$ {valor:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+def format_currency(value: float) -> str:
+    """Formats value in Brazilian currency"""
+    return f"R$ {value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
 # ============================================================================
-# COMPONENTES DA INTERFACE
+# INTERFACE COMPONENTS
 # ============================================================================
 
-def renderizar_cabecalho() -> None:
-    """Renderiza o cabeçalho da aplicação"""
+def render_header() -> None:
+    """Renders the application header"""
     col1, col2 = st.columns([3, 1])
     
     with col1:
-        st.title("💊 Calculadora de Custo")
-        st.markdown("**Medicamentos Imunobiológicos** | Cálculo de doses e custos de tratamento")
+        st.title("💊 Cost Calculator")
+        st.markdown("**Immunobiological Medicines** | Calculate treatment doses and costs")
     
     with col2:
         st.markdown("---")
-        st.caption(f"Data: {datetime.now().strftime('%d/%m/%Y')}")
+        st.caption(f"Date: {datetime.now().strftime('%m/%d/%Y')}")
 
 
-def renderizar_painel_entrada() -> Dict:
+def render_input_panel() -> Dict:
     """
-    Renderiza painel de entrada de dados
+    Renders the data input panel
     
     Returns:
-        Dicionário com dados de entrada
+        Dictionary with input data
     """
-    st.markdown("### 📋 Dados de Entrada")
+    st.markdown("### 📋 Input Data")
     
     col1, col2, col3 = st.columns(3)
     
-    gerenciador = obter_gerenciador_medicamentos()
+    manager = get_medicine_manager()
     
     with col1:
-        medicamento_selecionado = st.selectbox(
-            "Selecione o medicamento",
-            options=gerenciador.obter_medicamentos(),
-            help="Escolha entre os medicamentos imunobiológicos disponíveis"
+        selected_medicine = st.selectbox(
+            "Select the medicine",
+            options=manager.get_medicines(),
+            help="Choose from available immunobiological medicines"
         )
     
     with col2:
-        apresentacoes = gerenciador.obter_apresentacoes(medicamento_selecionado)
-        apresentacao_selecionada = st.selectbox(
-            "Forma farmacêutica",
-            options=list(apresentacoes.keys()),
-            help="Selecione a apresentação desejada"
+        presentations = manager.get_presentations(selected_medicine)
+        selected_presentation = st.selectbox(
+            "Pharmaceutical form",
+            options=list(presentations.keys()),
+            help="Select the desired presentation"
         )
     
     with col3:
-        indicacoes = gerenciador.obter_indicacoes(medicamento_selecionado)
-        indicacao_selecionada = st.selectbox(
-            "Indicação clínica",
-            options=indicacoes,
-            help="Indicação terapêutica baseada nas bulas"
+        indications = manager.get_indications(selected_medicine)
+        selected_indication = st.selectbox(
+            "Clinical indication",
+            options=indications,
+            help="Therapeutic indication based on package inserts"
         )
     
     col1, col2, col3 = st.columns(3)
     
     with col1:
-        peso_paciente = st.number_input(
-            "Peso do paciente (kg)",
+        patient_weight = st.number_input(
+            "Patient weight (kg)",
             min_value=1.0,
             max_value=300.0,
             value=70.0,
             step=1.0,
-            help="Necessário para cálculos de dose por quilograma"
+            help="Required for weight-based dose calculations"
         )
     
     with col2:
-        duracao_semanas = st.number_input(
-            "Duração do tratamento (semanas)",
+        duration_weeks = st.number_input(
+            "Treatment duration (weeks)",
             min_value=1,
             max_value=104,
             value=12,
-            help="Duração total do ciclo de tratamento"
+            help="Total duration of treatment cycle"
         )
     
     with col3:
-        st.markdown("##### Opções de Cálculo")
-        modo_calculo = st.radio(
-            "Usar posologia padrão?",
-            options=["Sim", "Customizada"],
+        st.markdown("##### Calculation Options")
+        calculation_mode = st.radio(
+            "Use standard posology?",
+            options=["Yes", "Custom"],
             horizontal=True,
-            help="Usar posologia definida nas bulas ou personalizar"
+            help="Use posology defined in package inserts or customize"
         )
     
     return {
-        "medicamento": medicamento_selecionado,
-        "apresentacao_chave": apresentacao_selecionada,
-        "apresentacao": gerenciador.obter_apresentacoes(medicamento_selecionado)[apresentacao_selecionada],
-        "indicacao": indicacao_selecionada,
-        "peso": peso_paciente,
-        "duracao_semanas": duracao_semanas,
-        "modo_calculo": modo_calculo
+        "medicamento": selected_medicine,
+        "apresentacao_chave": selected_presentation,
+        "apresentacao": manager.get_presentations(selected_medicine)[selected_presentation],
+        "indicacao": selected_indication,
+        "peso": patient_weight,
+        "duracao_semanas": duration_weeks,
+        "modo_calculo": calculation_mode
     }
 
 
-def renderizar_posologia_customizada(medicamento: str, indicacao: str) -> IndeterminandoPosologia:
+def render_custom_posology(medicine: str, indication: str) -> Posology:
     """
-    Renderiza painel para customização de posologia
+    Renders the panel for posology customization
     
     Args:
-        medicamento: Medicamento selecionado
-        indicacao: Indicação selecionada
+        medicine: Selected medicine
+        indication: Selected indication
         
     Returns:
-        Objeto com posologia customizada
+        Object with custom posology
     """
-    st.markdown("### ⚙️ Customização de Posologia")
+    st.markdown("### ⚙️ Posology Customization")
     
-    posologia_padrao = obter_posologias_padrao(medicamento, indicacao)
+    standard_posology = get_standard_posologies(medicine, indication)
     
     col1, col2, col3 = st.columns(3)
     
@@ -344,140 +344,140 @@ def renderizar_posologia_customizada(medicamento: str, indicacao: str) -> Indete
             "Dose (mg/kg)",
             min_value=0.0,
             max_value=20.0,
-            value=posologia_padrao.dose_mg_kg if posologia_padrao and posologia_padrao.dose_mg_kg else 0.0,
+            value=standard_posology.dose_mg_kg if standard_posology and standard_posology.dose_mg_kg else 0.0,
             step=0.5,
-            help="Deixe 0 se usar dose fixa"
+            help="Leave 0 if using fixed dose"
         )
     
     with col2:
-        dose_fixa = st.number_input(
-            "Dose fixa (mg)",
+        fixed_dose = st.number_input(
+            "Fixed dose (mg)",
             min_value=0.0,
             max_value=2000.0,
-            value=posologia_padrao.dose_fixa_mg if posologia_padrao and posologia_padrao.dose_fixa_mg else 0.0,
+            value=standard_posology.fixed_dose_mg if standard_posology and standard_posology.fixed_dose_mg else 0.0,
             step=5.0,
-            help="Deixe 0 se usar dose por kg"
+            help="Leave 0 if using weight-based dose"
         )
     
     with col3:
-        intervalo_dias = st.number_input(
-            "Intervalo entre doses (dias)",
+        interval_days = st.number_input(
+            "Interval between doses (days)",
             min_value=1,
             max_value=365,
-            value=posologia_padrao.intervalo_dias if posologia_padrao else 14,
+            value=standard_posology.interval_days if standard_posology else 14,
             step=1
         )
     
-    return IndeterminandoPosologia(
-        indicacao=indicacao,
+    return Posology(
+        indication=indication,
         dose_mg_kg=dose_mg_kg if dose_mg_kg > 0 else None,
-        dose_fixa_mg=dose_fixa if dose_fixa > 0 else None,
-        intervalo_dias=intervalo_dias,
-        semanas_indução=[0, 2, 6]  # Padrão simplificado
+        fixed_dose_mg=fixed_dose if fixed_dose > 0 else None,
+        interval_days=interval_days,
+        induction_weeks=[0, 2, 6]  # Simplified standard
     )
 
 
-def renderizar_resultado_calculo(resultado: Dict) -> None:
+def render_calculation_result(result: Dict) -> None:
     """
-    Renderiza resultado do cálculo
+    Renders the calculation result
     
     Args:
-        resultado: Dicionário com resultado do cálculo
+        result: Dictionary with calculation result
     """
-    st.markdown("### ✅ Resultado do Cálculo")
+    st.markdown("### ✅ Calculation Result")
     
-    # Métricas principais
+    # Main metrics
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
         st.metric(
-            label="Dose por Aplicação",
-            value=f"{resultado['dose_por_aplicacao_mg']:.2f} mg"
+            label="Dose per Application",
+            value=f"{result['dose_per_application_mg']:.2f} mg"
         )
     
     with col2:
         st.metric(
-            label="Número de Aplicações",
-            value=f"{resultado['numero_aplicacoes']}"
+            label="Number of Applications",
+            value=f"{result['number_of_applications']}"
         )
     
     with col3:
         st.metric(
-            label="Apresentações Necessárias",
-            value=f"{resultado['apresentacoes_necessarias']}"
+            label="Presentations Needed",
+            value=f"{result['presentations_needed']}"
         )
     
     with col4:
         st.metric(
-            label="Custo Total",
-            value=formatar_moeda(resultado['custo_total']),
-            delta=f"R$ {resultado['custo_por_aplicacao']:.2f}/aplicação"
+            label="Total Cost",
+            value=format_currency(result['total_cost']),
+            delta=f"R$ {result['cost_per_application']:.2f}/application"
         )
     
-    # Detalhamento
-    st.markdown("##### Detalhamento Técnico")
+    # Details
+    st.markdown("##### Technical Details")
     
     col1, col2 = st.columns(2)
     
     with col1:
         st.markdown(f"""
-        **Medicamento:** {resultado['medicamento']}
+        **Medicine:** {result['medicine']}
         
-        **Apresentação:** {resultado['apresentacao']}
+        **Presentation:** {result['presentation']}
         
-        **Peso do Paciente:** {resultado['peso_paciente_kg']:.2f} kg
+        **Patient Weight:** {result['patient_weight_kg']:.2f} kg
         
-        **Dose por Aplicação:** {resultado['dose_por_aplicacao_mg']:.2f} mg
+        **Dose per Application:** {result['dose_per_application_mg']:.2f} mg
         
-        **Número de Aplicações:** {resultado['numero_aplicacoes']}
+        **Number of Applications:** {result['number_of_applications']}
         """)
     
     with col2:
         st.markdown(f"""
-        **Dose Total do Período:** {resultado['dose_total_periodo_mg']:.2f} mg
+        **Total Period Dose:** {result['total_period_dose_mg']:.2f} mg
         
-        **Dose por Apresentação:** {resultado['dose_apresentacao_mg']:.2f} mg
+        **Dose per Presentation:** {result['presentation_dose_mg']:.2f} mg
         
-        **Apresentações Necessárias:** {resultado['apresentacoes_necessarias']}
+        **Presentations Needed:** {result['presentations_needed']}
         
-        **Duração do Tratamento:** {resultado['duracao_semanas']} semanas
+        **Treatment Duration:** {result['duration_weeks']} weeks
         """)
     
-    # Custos
-    st.markdown("##### Análise de Custos")
+    # Costs
+    st.markdown("##### Cost Analysis")
     
-    dados_custos = {
-        "Preço Unitário": formatar_moeda(resultado['preco_unitario']),
-        "Custo Total": formatar_moeda(resultado['custo_total']),
-        "Custo por Aplicação": formatar_moeda(resultado['custo_por_aplicacao']),
-        "Custo Total por Semana": formatar_moeda(resultado['custo_total'] / (resultado['duracao_semanas'] if resultado['duracao_semanas'] > 0 else 1))
+    cost_data = {
+        "Unit Price": format_currency(result['unit_price']),
+        "Total Cost": format_currency(result['total_cost']),
+        "Cost per Application": format_currency(result['cost_per_application']),
+        "Total Cost per Week": format_currency(result['total_cost'] / (result['duration_weeks'] if result['duration_weeks'] > 0 else 1))
     }
     
-    for label, valor in dados_custos.items():
-        st.markdown(f"**{label}:** {valor}")
+    for label, value in cost_data.items():
+        st.markdown(f"**{label}:** {value}")
 
 
-def renderizar_gerenciador_precos() -> None:
-    """Renderiza painel para gerenciamento de preços"""
-    st.markdown("### 💰 Gerenciador de Preços")
+def render_price_manager() -> None:
+    """Renders price management panel"""
+    st.markdown("### 💰 Price Manager")
     
-    repositorio = carregar_repositorio_precos()
-    gerenciador = obter_gerenciador_medicamentos()
+    repositorio = load_price_repository()
+    gerenciador = get_medicine_manager()
     
-    tab1, tab2 = st.tabs(["📊 Visualizar Preços", "✏️ Editar Preços"])
+    tab1, tab2 = st.tabs(["📊 View Prices", "✏️ Edit Prices"])
     
     with tab1:
-        st.markdown("#### Preços Atuais")
+        st.markdown("#### Current Prices")
         
-        precos = repositorio.obter_todos_precos()
+        precos = repositorio.get_all_prices()
         df_precos = []
         
         for medicamento, apresentacoes in precos.items():
             for apresentacao, preco in apresentacoes.items():
                 df_precos.append({
-                    "Medicamento": medicamento.upper(),
-                    "Apresentação": apresentacao,
-                    "Preço Unitário": formatar_moeda(preco)
+                    "Medicine": medicamento.upper(),
+                    "Presentation": apresentacao,
+                    "Unit Price": format_currency(preco)
                 })
         
         st.dataframe(
@@ -487,55 +487,55 @@ def renderizar_gerenciador_precos() -> None:
         )
     
     with tab2:
-        st.markdown("#### Atualizar Preços")
+        st.markdown("#### Update Prices")
         
-        medicamentos = gerenciador.obter_medicamentos()
-        medicamento_editar = st.selectbox("Selecione medicamento", medicamentos, key="editar_medicamento")
+        medicamentos = gerenciador.get_medicines()
+        medicamento_editar = st.selectbox("Select medicine", medicamentos, key="editar_medicamento")
         
-        apresentacoes = gerenciador.obter_apresentacoes(medicamento_editar)
-        apresentacao_editar = st.selectbox("Selecione apresentação", list(apresentacoes.keys()), key="editar_apresentacao")
+        apresentacoes = gerenciador.get_presentations(medicamento_editar)
+        apresentacao_editar = st.selectbox("Select presentation", list(apresentacoes.keys()), key="editar_apresentacao")
         
-        preco_atual = repositorio.obter_preco(medicamento_editar, apresentacao_editar)
+        preco_atual = repositorio.get_price(medicamento_editar, apresentacao_editar)
         
         novo_preco = st.number_input(
-            f"Novo preço para {medicamento_editar} - {apresentacao_editar}",
+            f"New price for {medicamento_editar} - {apresentacao_editar}",
             min_value=0.0,
             value=preco_atual,
             step=10.0
         )
         
-        if st.button("💾 Salvar Preço", use_container_width=True):
-            repositorio.atualizar_preco(medicamento_editar, apresentacao_editar, novo_preco)
+        if st.button("💾 Save Price", use_container_width=True):
+            repositorio.update_price(medicamento_editar, apresentacao_editar, novo_preco)
             
-            # Atualiza arquivo JSON
+            # Update JSON file
             with open("precos.json", "w", encoding="utf-8") as f:
-                json.dump(repositorio.obter_todos_precos(), f, indent=2, ensure_ascii=False)
+                json.dump(repositorio.get_all_prices(), f, indent=2, ensure_ascii=False)
             
-            st.success(f"✅ Preço atualizado para {formatar_moeda(novo_preco)}")
+            st.success(f"✅ Price updated to {format_currency(novo_preco)}")
 
 
-def renderizar_historico() -> None:
-    """Renderiza histórico de cálculos"""
-    st.markdown("### 📝 Histórico de Cálculos")
+def render_history() -> None:
+    """Renders calculation history"""
+    st.markdown("### 📝 Calculation History")
     
-    calculadora = obter_calculadora()
-    historico = calculadora.obter_historico()
+    calculadora = get_calculator()
+    historico = calculadora.get_history()
     
     if not historico:
-        st.info("Nenhum cálculo realizado ainda.")
+        st.info("No calculations performed yet.")
         return
     
-    # Criar DataFrame do histórico
+    # Create history DataFrame
     dados_historico = []
     for calc in historico:
         dados_historico.append({
-            "Data": calc["data_calculo"],
-            "Medicamento": calc["medicamento"],
-            "Apresentação": calc["apresentacao"],
-            "Peso (kg)": calc["peso_paciente_kg"],
-            "Aplicações": calc["numero_aplicacoes"],
-            "Custo Total": formatar_moeda(calc["custo_total"]),
-            "Custo/Aplicação": formatar_moeda(calc["custo_por_aplicacao"])
+            "Date": calc.get("calculation_date", calc.get("data_calculo", "N/A")),
+            "Medicine": calc.get("medicine", calc.get("medicamento", "N/A")),
+            "Presentation": calc.get("presentation", calc.get("apresentacao", "N/A")),
+            "Weight (kg)": calc.get("patient_weight_kg", calc.get("peso_paciente_kg", 0)),
+            "Applications": calc.get("number_of_applications", calc.get("numero_aplicacoes", 0)),
+            "Total Cost": format_currency(calc.get("total_cost", calc.get("custo_total", 0))),
+            "Cost/Application": format_currency(calc.get("cost_per_application", calc.get("custo_por_aplicacao", 0)))
         })
     
     st.dataframe(
@@ -544,9 +544,9 @@ def renderizar_historico() -> None:
         hide_index=True
     )
     
-    if st.button("🗑️ Limpar Histórico", use_container_width=True):
-        calculadora.limpar_historico()
-        st.success("Histórico limpo com sucesso!")
+    if st.button("🗑️ Clear History", use_container_width=True):
+        calculadora.clear_history()
+        st.success("History cleared successfully!")
         st.rerun()
 
 
@@ -555,128 +555,128 @@ def renderizar_historico() -> None:
 # ============================================================================
 
 def main() -> None:
-    """Função principal da aplicação"""
+    """Main function of the application"""
     
-    # Inicialização
-    inicializar_estado_sessao()
+    # Initialization
+    initialize_session_state()
     
-    # Cabeçalho
-    renderizar_cabecalho()
+    # Header
+    render_header()
     
-    # Tabs principais
-    tab_calculo, tab_precos, tab_historico, tab_info = st.tabs([
-        "🧮 Calculadora",
-        "💰 Preços",
-        "📝 Histórico",
-        "ℹ️ Informações"
+    # Main tabs
+    tab_calc, tab_prices, tab_history, tab_info = st.tabs([
+        "🧮 Calculator",
+        "💰 Prices",
+        "📝 History",
+        "ℹ️ Information"
     ])
     
     # =====================================================================
-    # TAB CALCULADORA
+    # CALCULATOR TAB
     # =====================================================================
-    with tab_calculo:
+    with tab_calc:
         st.markdown("---")
         
-        # Painel de entrada
-        dados_entrada = renderizar_painel_entrada()
+        # Input panel
+        input_data = render_input_panel()
         
         st.markdown("---")
         
-        # Posologia
-        if dados_entrada["modo_calculo"] == "Customizada":
-            posologia = renderizar_posologia_customizada(
-                dados_entrada["medicamento"],
-                dados_entrada["indicacao"]
+        # Posology
+        if input_data["modo_calculo"] == "Customizada":
+            posology = render_custom_posology(
+                input_data["medicamento"],
+                input_data["indicacao"]
             )
         else:
-            posologia = obter_posologias_padrao(
-                dados_entrada["medicamento"],
-                dados_entrada["indicacao"]
+            posology = get_standard_posologies(
+                input_data["medicamento"],
+                input_data["indicacao"]
             )
             
-            if posologia is None:
-                st.error("⚠️ Posologia padrão não disponível para esta combinação")
+            if posology is None:
+                st.error("⚠️ Standard posology not available for this combination")
                 st.stop()
         
         st.markdown("---")
         
-        # Botão de cálculo
-        if st.button("🧮 Calcular Custo", use_container_width=True, key="btn_calcular"):
+        # Calculate button
+        if st.button("🧮 Calculate Cost", use_container_width=True, key="btn_calculate"):
             try:
-                calculadora = obter_calculadora()
+                calculator = get_calculator()
                 
-                resultado = calculadora.calcular_custo_ciclo_completo(
-                    medicamento=dados_entrada["medicamento"],
-                    apresentacao_nome=dados_entrada["apresentacao_chave"],
-                    apresentacao=dados_entrada["apresentacao"],
-                    peso_paciente=dados_entrada["peso"],
-                    posologia=posologia,
-                    duracao_semanas=dados_entrada["duracao_semanas"]
+                result = calculator.calculate_full_treatment_cost(
+                    medicine=input_data["medicamento"],
+                    presentation_name=input_data["apresentacao_chave"],
+                    presentation=input_data["apresentacao"],
+                    patient_weight=input_data["peso"],
+                    posology=posology,
+                    duration_weeks=input_data["duracao_semanas"]
                 )
                 
-                # Renderiza resultado
-                renderizar_resultado_calculo(resultado)
+                # Render result
+                render_calculation_result(result)
                 
-                st.success("✅ Cálculo realizado com sucesso!")
+                st.success("✅ Calculation completed successfully!")
                 
-            except Exception as erro:
-                st.error(f"❌ Erro ao calcular: {str(erro)}")
+            except Exception as error:
+                st.error(f"❌ Error during calculation: {str(error)}")
     
     # =====================================================================
-    # TAB PREÇOS
+    # PRICES TAB
     # =====================================================================
-    with tab_precos:
+    with tab_prices:
         st.markdown("---")
-        renderizar_gerenciador_precos()
+        render_price_manager()
     
     # =====================================================================
-    # TAB HISTÓRICO
+    # HISTORY TAB
     # =====================================================================
-    with tab_historico:
+    with tab_history:
         st.markdown("---")
-        renderizar_historico()
+        render_history()
     
     # =====================================================================
-    # TAB INFORMAÇÕES
+    # INFORMATION TAB
     # =====================================================================
     with tab_info:
         st.markdown("---")
         
         st.markdown("""
-        ### Sobre a Aplicação
+        ### About the Application
         
-        **Calculadora de Custo - Medicamentos Imunobiológicos**
+        **Cost Calculator - Immunobiological Medicines**
         
-        Ferramenta desenvolvida para profissionais da saúde que trabalham com medicamentos imunobiológicos.
+        Tool developed for healthcare professionals working with immunobiological medicines.
         
-        #### Medicamentos Disponíveis
+        #### Available Medicines
         
-        - **Remicade** (Infliximabe) - Inibidor de TNF-α
-        - **Humira** (Adalimumabe) - Inibidor de TNF-α
-        - **Skyrizi** (Risanquizumabe) - Inibidor de IL-23
-        - **Stelara** (Ustequinumabe) - Inibidor de IL-12/23
+        - **Remicade** (Infliximab) - TNF-α Inhibitor
+        - **Humira** (Adalimumab) - TNF-α Inhibitor
+        - **Skyrizi** (Risankizumab) - IL-23 Inhibitor
+        - **Stelara** (Ustekinumab) - IL-12/23 Inhibitor
         
-        #### Indicações Cobertas
+        #### Covered Indications
         
-        - Artrite Reumatoide
-        - Artrite Psoriásica
-        - Psoríase em placa
-        - Doença de Crohn
-        - Colite/Retocolite Ulcerativa
-        - Espondilite Anquilosante
-        - E outras
+        - Rheumatoid Arthritis
+        - Psoriatic Arthritis
+        - Plaque Psoriasis
+        - Crohn's Disease
+        - Ulcerative/Inflammatory Bowel Disease
+        - Ankylosing Spondylitis
+        - And others
         
-        #### Características
+        #### Features
         
-        ✅ Cálculos baseados em posologias de bulas
-        ✅ Suporte para doses por kg de peso
-        ✅ Gerenciamento flexível de preços
-        ✅ Histórico de cálculos
-        ✅ Arquitetura modular e escalável
+        ✅ Calculations based on package insert posologies
+        ✅ Support for weight-based dosing
+        ✅ Flexible price management
+        ✅ Calculation history
+        ✅ Modular and scalable architecture
         
         ---
         
-        **Desenvolvido com Python, Streamlit, POO e princípios SOLID**
+        **Developed with Python, Streamlit, OOP and SOLID principles**
         """)
 
 
